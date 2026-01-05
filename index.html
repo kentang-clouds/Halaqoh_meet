@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Login Halaqoh</title>
+  <style>
+    body { font-family: Poppins, sans-serif; text-align:center; background:#203a43; color:#fff; }
+    .card { background:rgba(255,255,255,0.1); padding:20px; border-radius:12px; max-width:400px; margin:auto; }
+    input, select, button { margin:8px; padding:10px; border-radius:8px; border:none; width:90%; }
+    button { cursor:pointer; font-weight:bold; background:#1dd1a1; color:#fff; }
+  </style>
+</head>
+<body>
+  <h2>📖 Login / Daftar Halaqoh</h2>
+  <div class="card">
+    <input type="text" id="name" placeholder="Nama"><br>
+    <input type="email" id="email" placeholder="Email"><br>
+    <input type="password" id="password" placeholder="Password"><br>
+    <select id="role">
+      <option value="murid">Murid</option>
+      <option value="guru">Guru</option>
+    </select><br>
+    <button onclick="register()">Daftar</button>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <script>
+    // Simulasi database sederhana
+    let users = [];
+
+    function register(){
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+
+      if(!name || !email || !password){
+        alert("Lengkapi semua data!");
+        return;
+      }
+
+      users.push({name,email,password,role});
+      alert("Akun berhasil dibuat sebagai " + role);
+    }
+
+    function login(){
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const user = users.find(u => u.email===email && u.password===password);
+
+      if(user){
+        if(user.role==="guru"){
+          window.location.href="dashboard_guru.html";
+        } else {
+          window.location.href="dashboard_murid.html";
+        }
+      } else {
+        alert("Login gagal! Periksa email/password.");
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Guru</title>
+  <style>
+    body { font-family:Poppins,sans-serif; background:#0f2027; color:#fff; text-align:center; }
+    .card { background:rgba(255,255,255,0.1); padding:20px; border-radius:12px; margin:20px; }
+    button { margin:5px; padding:10px 20px; border:none; border-radius:8px; cursor:pointer; font-weight:bold; }
+    .btn { background:#1dd1a1; color:#fff; }
+    #popup { display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+             background:rgba(0,0,0,0.8); color:#fff; padding:30px; border-radius:12px; font-size:28px; }
+  </style>
+</head>
+<body>
+  <h2>👨‍🏫 Dashboard Guru</h2>
+  <div class="card">
+  <h3>Ruang Halaqoh</h3>
+  <!-- Embed Jitsi Meet -->
+  <iframe src="https://meet.jit.si/halaqoh-hafalan-30juz"
+          style="width:100%; height:400px; border-radius:12px;"
+          allow="camera; microphone"></iframe>
+</div>
+  <div class="card">
+    <h3>Kontrol Halaqoh</h3>
+    <button class="btn" onclick="showPopup('🔁 Ulangi ayat terakhir!')">Ulang Ayat</button>
+    <button class="btn" onclick="showPopup('⚠️ Salah!')">Salah</button>
+    <button class="btn" onclick="showPopup('⏩ Lompat ke ayat berikutnya!')">Lompat Ayat</button>
+  </div>
+
+  <div class="card">
+    <h3>Jadwal Halaqoh</h3>
+    <p>Senin: Juz 1–2</p>
+    <p>Rabu: Juz 3–4</p>
+    <p>Jumat: Juz 5–6</p>
+  </div>
+
+  <div id="popup"></div>
+
+  <script>
+    function showPopup(msg){
+      const popup=document.getElementById("popup");
+      popup.innerText=msg;
+      popup.style.display="block";
+      setTimeout(()=>{popup.style.display="none";},3000);
+    }
+  </script
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script>
+<script>
+  // Konfigurasi Firebase
+  const firebaseConfig = {
+    apiKey: "API_KEY",
+    authDomain: "PROJECT_ID.firebaseapp.com",
+    databaseURL: "https://PROJECT_ID.firebaseio.com",
+    projectId: "PROJECT_ID",
+    storageBucket: "PROJECT_ID.appspot.com",
+    messagingSenderId: "SENDER_ID",
+    appId: "APP_ID"
+  };
+  const app = firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  function kirimIsyarat(type, surah="", ayat=""){
+    db.ref("isyarat").set({
+      type: type,
+      surah: surah,
+      ayat: ayat,
+      timestamp: Date.now()
+    });
+  }
+
+  // Tombol guru
+  function ulangAyat(){ kirimIsyarat("ulang"); }
+  function salah(){ kirimIsyarat("salah"); }
+  function lompatAyat(){
+    const surah = document.getElementById("surah").value;
+    const ayat = document.getElementById("ayat").value;
+    kirimIsyarat("lompat", surah, ayat);
+  }
+  // Install dulu: npm install express socket.io
+const express = require("express");
+const http = require("http");
+const { Server } = require("socket.io");
+
+const app = express();
+const server = http.createServer(app);
+const io = new Server(server);
+
+io.on("connection", (socket) => {
+  console.log("User connected:", socket.id);
+
+  // Guru kirim isyarat
+  socket.on("isyarat", (data) => {
+    console.log("Isyarat diterima:", data);
+    // Broadcast ke semua murid
+    io.emit("isyarat", data);
+  });
+
+  socket.on("disconnect", () => {
+    console.log("User disconnected:", socket.id);
+  });
+});
+
+server.listen(3000, () => {
+  console.log("Server running on http://localhost:3000");
+});
+</script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io("http://localhost:3000");
+
+  function kirimIsyarat(type, surah="", ayat=""){
+    socket.emit("isyarat", {type, surah, ayat});
+  }
+
+  function ulangAyat(){ kirimIsyarat("ulang"); }
+  function salah(){ kirimIsyarat("salah"); }
+  function lompatAyat(){
+    const surah = document.getElementById("surah").value;
+    const ayat = document.getElementById("ayat").value;
+    kirimIsyarat("lompat", surah, ayat);
+  }
+</script>
+</body>
+</html>

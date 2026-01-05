@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard Murid</title>
+  <style>
+    body { font-family:Poppins,sans-serif; background:#2c5364; color:#fff; text-align:center; }
+    .card { background:rgba(255,255,255,0.1); padding:20px; border-radius:12px; margin:20px; }
+  </style>
+</head>
+<body>
+  <h2>👨‍🎓 Dashboard Murid</h2>
+  <div class="card">
+  <h3>Join Ruang Halaqoh</h3>
+  <a href="https://meet.jit.si/halaqoh-hafalan-30juz" target="_blank">
+    🔗 Klik di sini untuk masuk halaqoh
+  </a>
+</div>
+  <div class="card">
+    <h3>Jadwal Halaqoh</h3>
+    <p>Senin: Juz 1–2</p>
+    <p>Rabu: Juz 3–4</p>
+    <p>Jumat: Juz 5–6</p>
+  </div>
+
+  <div class="card">
+    <h3>Progress Hafalan</h3>
+    <p>Juz 1–3 ✅</p>
+    <p>Juz 4 ⏳</p>
+  </div>
+
+  <div class="card">
+    <h3>Instruksi Guru</h3>
+    <p>Pop‑up isyarat akan muncul di sini saat halaqoh berlangsung.</p>
+  </div>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script>
+<script>
+  const app = firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  // Listener realtime
+  db.ref("isyarat").on("value", snapshot => {
+    const data = snapshot.val();
+    if(data){
+      let msg = "";
+      if(data.type==="ulang") msg = "🔁 Ulangi ayat terakhir!";
+      if(data.type==="salah") msg = "⚠️ Salah!";
+      if(data.type==="lompat") msg = "⏩ Lompat ke " + data.surah + " ayat " + data.ayat;
+
+      showPopup(msg);
+    }
+  });
+
+  function showPopup(message){
+    const popup = document.getElementById("popup");
+    popup.innerText = message;
+    popup.style.display = "block";
+    setTimeout(()=>{popup.style.display="none";},3000);
+  }
+</script>
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io("http://localhost:3000");
+
+  socket.on("isyarat", (data) => {
+    let msg = "";
+    if(data.type==="ulang") msg = "🔁 Ulangi ayat terakhir!";
+    if(data.type==="salah") msg = "⚠️ Salah!";
+    if(data.type==="lompat") msg = "⏩ Lompat ke " + data.surah + " ayat " + data.ayat;
+
+    showPopup(msg);
+  });
+
+  function showPopup(message){
+    const popup = document.getElementById("popup");
+    popup.innerText = message;
+    popup.style.display = "block";
+    setTimeout(()=>{popup.style.display="none";},3000);
+  }
+</script>
+</body>
+</html>
