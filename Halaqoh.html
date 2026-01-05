@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Halaqoh Hafalan</title>
+  <style>
+    body { font-family:Poppins,sans-serif; background:#203a43; color:#fff; text-align:center; }
+    .card { background:rgba(255,255,255,0.1); padding:20px; border-radius:12px; max-width:500px; margin:20px auto; }
+    input, select, button { margin:8px; padding:10px; border-radius:8px; border:none; }
+    button { cursor:pointer; font-weight:bold; background:#1dd1a1; color:#fff; }
+    #dashboardGuru, #dashboardMurid { display:none; }
+    .jadwal { display:flex; flex-direction:column; gap:10px; margin-top:20px; }
+    .hari {
+      background:rgba(255,255,255,0.1);
+      padding:10px; border-radius:10px; cursor:pointer;
+      transition:transform 0.2s;
+    }
+    .hari:hover { transform:scale(1.05); background:rgba(255,255,255,0.2); }
+    #popup {
+      display:none; position:fixed; top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      background:rgba(0,0,0,0.8); color:#fff;
+      padding:30px; border-radius:12px; font-size:20px;
+    }
+  </style>
+</head>
+<body>
+  <h2>📖 Login / Daftar Halaqoh</h2>
+  <div class="card" id="loginForm">
+    <input type="text" id="name" placeholder="Nama"><br>
+    <select id="role">
+      <option value="murid">Murid</option>
+      <option value="guru">Guru</option>
+    </select><br>
+    <button onclick="login()">Login</button>
+  </div>
+
+  <!-- Dashboard Guru -->
+  <div id="dashboardGuru">
+    <h3>👨‍🏫 Dashboard Guru</h3>
+    <div class="card">
+      <h3>Tambah Jadwal Halaqoh</h3>
+      <input type="text" id="hariInput" placeholder="Hari (contoh: Senin)">
+      <input type="text" id="juzInput" placeholder="Juz (contoh: Juz 1-2)">
+      <input type="text" id="kegiatanInput" placeholder="Kegiatan (contoh: Setoran)">
+      <button onclick="tambahJadwal()">Tambah Jadwal</button>
+    </div>
+    <div class="card">
+      <h3>Jadwal Halaqoh Guru</h3>
+      <div id="jadwalGuru" class="jadwal"></div>
+    </div>
+  </div>
+
+  <!-- Dashboard Murid -->
+  <div id="dashboardMurid">
+    <h3>👨‍🎓 Dashboard Murid</h3>
+    <div class="card">
+      <h3>Jadwal Halaqoh Murid</h3>
+      <div id="jadwalMurid" class="jadwal"></div>
+    </div>
+  </div>
+
+  <div id="popup"></div>
+
+  <script>
+    let jadwalList = []; // simpan jadwal di array
+
+    function login(){
+      const role=document.getElementById("role").value;
+      document.getElementById("loginForm").style.display="none";
+      if(role==="guru"){
+        document.getElementById("dashboardGuru").style.display="block";
+      } else {
+        document.getElementById("dashboardMurid").style.display="block";
+        tampilkanJadwalMurid();
+      }
+    }
+
+    function showPopup(msg){
+      const popup=document.getElementById("popup");
+      popup.innerText=msg;
+      popup.style.display="block";
+      setTimeout(()=>{popup.style.display="none";},3000);
+    }
+
+    function tambahJadwal(){
+      const hari=document.getElementById("hariInput").value;
+      const juz=document.getElementById("juzInput").value;
+      const kegiatan=document.getElementById("kegiatanInput").value;
+
+      if(!hari || !juz || !kegiatan){
+        showPopup("⚠️ Lengkapi semua data jadwal!");
+        return;
+      }
+
+      jadwalList.push({hari,juz,kegiatan});
+      showPopup("✅ Jadwal ditambahkan: "+hari+" - "+juz+" - "+kegiatan);
+      tampilkanJadwalGuru();
+      tampilkanJadwalMurid();
+    }
+
+    function tampilkanJadwalGuru(){
+      const container=document.getElementById("jadwalGuru");
+      container.innerHTML="";
+      jadwalList.forEach(j=>{
+        const div=document.createElement("div");
+        div.className="hari";
+        div.innerText=`${j.hari} | ${j.juz} | ${j.kegiatan}`;
+        container.appendChild(div);
+      });
+    }
+
+    function tampilkanJadwalMurid(){
+      const container=document.getElementById("jadwalMurid");
+      container.innerHTML="";
+      jadwalList.forEach(j=>{
+        const div=document.createElement("div");
+        div.className="hari";
+        div.innerText=`${j.hari} | ${j.juz} | ${j.kegiatan}`;
+        container.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>1
